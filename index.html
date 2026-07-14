@@ -329,16 +329,20 @@
         <span>FIȘĂ DE CONTACT</span>
         <span>NR. 002</span>
       </div>
-      <p class="sub" style="margin-bottom:22px;">Ești interesat? Lasă-mi aici un nume și numărul tău de telefon și te voi contacta eu.</p>
+      <p class="sub" style="margin-bottom:22px;">Ești interesat? Lasă-mi aici numele tău și un telefon sau un email și te voi contacta eu.</p>
 
       <form id="leadForm">
         <div class="field">
-          <label for="fname">Nume</label>
+          <label for="fname">Numele tău sau al afacerii</label>
           <input type="text" id="fname" name="fname" required placeholder="Ex: Andrei Popescu">
         </div>
         <div class="field">
           <label for="fphone">Număr de telefon</label>
-          <input type="tel" id="fphone" name="fphone" required placeholder="Ex: 07xx xxx xxx">
+          <input type="tel" id="fphone" name="fphone" placeholder="Ex: 07xx xxx xxx">
+        </div>
+        <div class="field">
+          <label for="femail">Email</label>
+          <input type="email" id="femail" name="femail" placeholder="Ex: nume@email.com">
         </div>
         <button type="submit" class="btn" style="border:none; cursor:pointer; width:100%; justify-content:center;">
           Trimite-mi datele tale
@@ -364,12 +368,24 @@
 <script>
   const LEADS_ENDPOINT = 'https://tobytech-leads.santoby13.workers.dev/';
 
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
   document.getElementById('leadForm').addEventListener('submit', async function(e){
     e.preventDefault();
     const name = document.getElementById('fname').value.trim();
     const phone = document.getElementById('fphone').value.trim();
+    const email = document.getElementById('femail').value.trim();
     const msgEl = document.getElementById('formMsg');
     const btn = e.target.querySelector('button[type="submit"]');
+
+    if (!phone && !email) {
+      msgEl.textContent = 'Completează fie numărul de telefon, fie emailul.';
+      return;
+    }
+    if (email && !EMAIL_RE.test(email)) {
+      msgEl.textContent = 'Emailul nu are un format valid (ex: nume@email.com).';
+      return;
+    }
 
     btn.disabled = true;
     msgEl.textContent = 'Se trimite...';
@@ -378,7 +394,7 @@
       const res = await fetch(LEADS_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone }),
+        body: JSON.stringify({ name, phone, email }),
       });
       const data = await res.json();
 
