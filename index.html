@@ -329,30 +329,21 @@
         <span>FIȘĂ DE CONTACT</span>
         <span>NR. 002</span>
       </div>
-      <p class="sub" style="margin-bottom:22px;">Lasă-mi informațiile tale și te contactez eu — fără presiune, doar o discuție.</p>
+      <p class="sub" style="margin-bottom:22px;">Ești interesat? Lasă-mi aici un nume și numărul tău de telefon și te voi contacta eu.</p>
 
       <form id="leadForm">
         <div class="field">
-          <label for="fname">Prenume Nume</label>
+          <label for="fname">Nume</label>
           <input type="text" id="fname" name="fname" required placeholder="Ex: Andrei Popescu">
         </div>
         <div class="field">
-          <label for="fcontact">Email sau Telefon</label>
-          <input type="text" id="fcontact" name="fcontact" required placeholder="Ex: 07xx xxx xxx sau email@exemplu.ro">
-        </div>
-        <div class="field">
-          <label for="fsize">Mărimea afacerii</label>
-          <select id="fsize" name="fsize" required>
-            <option value="" disabled selected>Alege...</option>
-            <option value="Doar eu">Doar eu</option>
-            <option value="0-3 angajați">0-3 angajați</option>
-            <option value="3-10 angajați">3-10 angajați</option>
-            <option value="10+ angajați">10+ angajați</option>
-          </select>
+          <label for="fphone">Număr de telefon</label>
+          <input type="tel" id="fphone" name="fphone" required placeholder="Ex: 07xx xxx xxx">
         </div>
         <button type="submit" class="btn" style="border:none; cursor:pointer; width:100%; justify-content:center;">
           Trimite-mi datele tale
         </button>
+        <p id="formMsg" class="sub" style="margin-top:14px; margin-bottom:0; font-size:13px;"></p>
       </form>
     </div>
   </section>
@@ -371,14 +362,37 @@
 
 
 <script>
-  document.getElementById('leadForm').addEventListener('submit', function(e){
+  const LEADS_ENDPOINT = 'https://tobytech-leads.santoby13.workers.dev/';
+
+  document.getElementById('leadForm').addEventListener('submit', async function(e){
     e.preventDefault();
     const name = document.getElementById('fname').value.trim();
-    const contact = document.getElementById('fcontact').value.trim();
-    const size = document.getElementById('fsize').value;
-    const msg = `Bună! Sunt ${name}, contact: ${contact}. Mărimea afacerii: ${size}. Aș vrea mai multe detalii despre abonamentul de mentenanță tech.`;
-    const url = `https://wa.me/40736173785?text=${encodeURIComponent(msg)}`;
-    window.open(url, '_blank');
+    const phone = document.getElementById('fphone').value.trim();
+    const msgEl = document.getElementById('formMsg');
+    const btn = e.target.querySelector('button[type="submit"]');
+
+    btn.disabled = true;
+    msgEl.textContent = 'Se trimite...';
+
+    try {
+      const res = await fetch(LEADS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        msgEl.textContent = 'Mulțumesc! Te contactez eu în curând.';
+        e.target.reset();
+      } else {
+        msgEl.textContent = data.error || 'A apărut o eroare. Încearcă din nou.';
+      }
+    } catch (err) {
+      msgEl.textContent = 'A apărut o eroare de conexiune. Încearcă din nou.';
+    } finally {
+      btn.disabled = false;
+    }
   });
 </script>
 </body>
